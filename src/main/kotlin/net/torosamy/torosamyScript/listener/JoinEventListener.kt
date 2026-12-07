@@ -14,6 +14,6 @@ class JoinEventListener : Listener {
             return
         }
         
-        TorosamyCoreAPI.runCommands(event.player, ConfigUtil.mainConfig.joinEvent.actions)
+        TorosamyCoreAPI.runScripts(event.player, ConfigUtil.mainConfig.joinEvent.actions)
     }
 }

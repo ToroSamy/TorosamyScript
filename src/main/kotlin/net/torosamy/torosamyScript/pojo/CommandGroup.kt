@@ -3,32 +3,27 @@ package net.torosamy.torosamyScript.pojo
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.entity.Player
+import kotlin.collections.set
 
 open class CommandGroup {
-    private val commands: List<String>
+    private val commands = ArrayList<String>()
 
-    private val denyCommands: Map<String, List<String>>
+    private val denyCommands = HashMap<String, List<String>>()
+
+    private val holders = HashMap<String, String>()
     
-    private constructor(commands: List<String>, denyCommands: Map<String, List<String>>) {
-        this.commands = commands
-        this.denyCommands = denyCommands
-    }
-
-    public fun runCommands(player: Player) {
-        TorosamyCoreAPI.runCommands(player, commands, denyCommands)
-    }
-
-    companion object {
-        public fun generate(config: ConfigurationSection): CommandGroup {
-            val denyCommands = HashMap<String, List<String>>()
-            
-            val section = config.getConfigurationSection("denyCommands")
-            
-            section?.getKeys(false)?.forEach {
-                denyCommands[it] = section.getStringList(it)
-            }
-
-            return CommandGroup(config.getStringList("commands"), denyCommands)
+    constructor(config: ConfigurationSection) {
+        commands.addAll(config.getStringList("commands"))
+        config.getConfigurationSection("denyCommands")?.getKeys(false)?.forEach {
+            denyCommands[it] = config.getStringList("denyCommands.$it")
         }
+        config.getConfigurationSection("holders")?.getKeys(false)?.forEach {
+            val value = config.getString("holders.$it", null) ?: return@forEach
+            holders[it] = value
+        }
+    }
+
+    fun runCommands(player: Player) {
+        TorosamyCoreAPI.runScripts(player, commands, denyCommands, holders)
     }
 }

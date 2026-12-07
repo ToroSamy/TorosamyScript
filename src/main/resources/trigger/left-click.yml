@@ -4,5 +4,5 @@ customName:
   y: 10
   z: 10
   actions:
-    - "[console] ts run <script> <player>"
+    - "[console] script run <script> <player>"
     - "[op] fly"

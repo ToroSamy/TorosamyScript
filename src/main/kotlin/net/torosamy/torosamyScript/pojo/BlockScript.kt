@@ -27,7 +27,7 @@ class BlockScript{
 
             val location = Location(world, x, y, z)
 
-            return BlockScript(CommandGroup.generate(config), location)
+            return BlockScript(CommandGroup(config), location)
         }
     }
 }

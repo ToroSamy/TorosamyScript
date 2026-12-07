@@ -13,6 +13,6 @@ class QuitEventListener : Listener {
     fun playerOnQuit(event: PlayerQuitEvent) {
         if (!ConfigUtil.mainConfig.quitEvent.enabled) return
 
-        TorosamyCoreAPI.runCommands(event.player, ConfigUtil.mainConfig.quitEvent.actions)
+        TorosamyCoreAPI.runScripts(event.player, ConfigUtil.mainConfig.quitEvent.actions)
     }
 }

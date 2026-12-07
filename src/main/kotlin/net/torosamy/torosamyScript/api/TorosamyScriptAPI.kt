@@ -10,24 +10,24 @@ import net.torosamy.torosamyScript.utils.ConfigUtil
 import org.bukkit.Bukkit
 
 object TorosamyScriptAPI {
-    public val leftBlockScripts = HashMap<String, BlockScript>()
-    
-    public val rightBlockScripts = HashMap<String, BlockScript>()
-    
-    public val walkBlockScripts = HashMap<String, BlockScript>()
-
     private val commandGroups = HashMap<String, CommandGroup>()
+
+    val leftBlockScripts = HashMap<String, BlockScript>()
     
-    public var showClickLocation = false
+    val rightBlockScripts = HashMap<String, BlockScript>()
     
-    public fun loadCommandGroup() {
+    val walkBlockScripts = HashMap<String, BlockScript>()
+
+    var showClickLocation = false
+    
+    fun loadCommandGroup() {
         commandGroups.clear()
         
         TorosamyCoreAPI.getConfigs(TorosamyScript.plugin, listOf("scripts")).values.forEach {
             it.getKeys(false).forEach { name->
                 val section = it.getConfigurationSection(name)
                 if (section != null) {
-                    commandGroups[name] = CommandGroup.generate(section)
+                    commandGroups[name] = CommandGroup(section)
                 }
             }
         }
@@ -37,12 +37,18 @@ object TorosamyScriptAPI {
         ))
     }
     
-    public fun getCommandGroup(name: String): CommandGroup? {
+    fun getCommandGroup(name: String): CommandGroup? {
         return commandGroups[name]
     }
     
-    public fun getCommandGroupNames(): List<String> {
+    fun getCommandGroupNames(): List<String> {
         return commandGroups.keys.stream().toList()
+    }
+
+    fun loadBlockScripts() {
+        loadLeftBlockScripts()
+        loadRightBlockScripts()
+        loadWalkScripts()
     }
 
     private fun loadLeftBlockScripts() {
@@ -102,11 +108,5 @@ object TorosamyScriptAPI {
         Bukkit.getConsoleSender().sendMessage(MessageUtil.format(
             ConfigUtil.langConfig.loadWalkMessage.replace("%amount%", walkBlockScripts.size.toString())
         ))
-    }
-    
-    public fun loadBlockScripts() {
-        loadLeftBlockScripts()
-        loadRightBlockScripts()
-        loadWalkScripts()
     }
 }
