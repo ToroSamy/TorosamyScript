@@ -3,6 +3,6 @@ customName:
   x: 10
   y: 10
   z: 10
-  actions:
+  commands:
     - "[console] script run <script> <player>"
     - "[op] fly"

@@ -13,7 +13,7 @@ class TimerTask : BukkitRunnable {
     
     var counts: Int = 0
     
-    public constructor(player: Player, commandGroup: CommandGroup, seconds: Int) {
+    constructor(player: Player, commandGroup: CommandGroup, seconds: Int) {
         this.ticks = seconds * 20
         this.commandGroup = commandGroup
         this.target = player

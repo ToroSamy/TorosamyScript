@@ -9,13 +9,13 @@ import net.torosamy.torosamyScript.config.MainConfig
 object ConfigUtil {
     private val configs: ArrayList<Config> = ArrayList()
 
-    public var mainConfig: MainConfig = MainConfig()
-    public var langConfig: LangConfig = LangConfig()
+    val mainConfig: MainConfig = MainConfig()
+    val langConfig: LangConfig = LangConfig()
 
     fun initConfig() {
         configs.clear()
-        configs.add(Config(mainConfig, ConfigFile(TorosamyScript.plugin,"config.yml")))
-        configs.add(Config(langConfig, ConfigFile(TorosamyScript.plugin,"lang.yml")))
+        configs.add(Config(mainConfig, ConfigFile(TorosamyScript.instance,"config.yml")))
+        configs.add(Config(langConfig, ConfigFile(TorosamyScript.instance,"lang.yml")))
     }
 
     fun reloadConfig() {

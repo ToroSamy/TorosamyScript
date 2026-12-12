@@ -6,7 +6,7 @@ import net.torosamy.torosamyScript.TorosamyScript
 import net.torosamy.torosamyScript.commands.Commands
 
 object CommandUtil {
-    private val commanderManager: CommandManager = CommandManager(TorosamyScript.plugin)
+    private val commanderManager: CommandManager = CommandManager(TorosamyScript.instance)
 
     fun registerCommand() {
         commanderManager.annotationParser.parse(Commands())

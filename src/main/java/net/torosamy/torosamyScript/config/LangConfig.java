@@ -11,4 +11,5 @@ public class LangConfig implements IConfigManage {
     public String loadLeftMessage;
     public String loadRightMessage;
     public String loadWalkMessage;
+    public String runGroupTimerSuccess;
 }

@@ -9,10 +9,13 @@ import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 
 class TorosamyScript : JavaPlugin() {
-    companion object{lateinit var plugin: TorosamyScript }
+    companion object {
+        lateinit var instance: TorosamyScript
+            private set
+    }
 
     override fun onEnable() {
-        plugin = this
+        instance = this
         ConfigUtil.initConfig()
         ConfigUtil.reloadConfig()
         CommandUtil.registerCommand()
@@ -22,14 +25,14 @@ class TorosamyScript : JavaPlugin() {
         TorosamyScriptAPI.loadCommandGroup()
         
         
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a插件 &eTorosamyScript &a成功开启喵~"))
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyScript &a成功开启喵~"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a作者 &eTorosamy|yweiyang"))
     }
 
     override fun onDisable() {
         ConfigUtil.saveConfig()
 
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c插件 &eTorosamyScript &c成功关闭喵~"))
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format("&b[服务器娘]&c作者 &eTorosamy|yweiyang"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c插件 &eTorosamyScript &c成功关闭喵~"))
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c作者 &eTorosamy|yweiyang"))
     }
 }

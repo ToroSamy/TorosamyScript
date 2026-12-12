@@ -22,7 +22,7 @@ class Commands {
         TorosamyScriptAPI.loadBlockScripts()
         TorosamyScriptAPI.loadCommandGroup()
 
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.reloadMessage))
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage))
     }
 
     @Command(value = "script show-click")
@@ -35,33 +35,41 @@ class Commands {
     }
 
 
-    @Command(value = "script run <group> <player> [messaged] [tick] [seconds]")
+    @Command(value = "script run <group> <player> [messaged] [seconds]")
     @Permission("torosamyScript.run")
     @CommandDescription("为在线玩家运行一个指令组")
-    fun runGroup(sender: CommandSender, @Argument("player") player: Player, @Argument(value = "group", suggestions = "group") groupName: String, @Argument("tick") @Default("-1") tick: Int, @Argument("seconds") @Default("-1") seconds: Int, @Argument("messaged") @Default("true") messaged: Boolean) {
+    fun runGroup(sender: CommandSender, @Argument("player") player: Player, @Argument(value = "group", suggestions = "group") groupName: String, @Argument("seconds") @Default("-1") seconds: Int, @Argument("messaged") @Default("true") messaged: Boolean) {
         val commandGroup = TorosamyScriptAPI.getCommandGroup(groupName) ?: return
 
-        if (tick != -1 && seconds != -1) {
-            TimerTask(player, commandGroup, seconds).runTaskTimer(TorosamyScript.plugin, 0L, 1L)
-        }else {
-            commandGroup.runCommands(player)
+        if (seconds > 0) {
+            TimerTask(player, commandGroup, seconds).runTaskTimer(TorosamyScript.instance, 0L, 1L)
+            if (messaged) {
+                val message = ConfigUtil.langConfig.runGroupTimerSuccess
+                    .replace("%player_name%", player.name)
+                    .replace("%command_group%", groupName)
+                    .replace("%s%", seconds.toString())
+
+                sender.sendMessage(MessageUtil.component(message))
+            }
+            return
         }
+
+        commandGroup.runCommands(player)
         
         if (!messaged) {
             return
         }
-        
-        sender.sendMessage(
-            MessageUtil.format(ConfigUtil.langConfig.runGroupSuccess)
-                .replace("{player}", player.name)
-                .replace("{group}", groupName)
-        )
+
+        val message = ConfigUtil.langConfig.runGroupSuccess
+            .replace("%player_name%", player.name)
+            .replace("%command_group%", groupName)
+
+        sender.sendMessage(MessageUtil.component(message))
     }
 
 
     @Suggestions("group")
     fun groups(context: CommandContext<CommandSender>, input: CommandInput?): List<String> {
-
-        return TorosamyScriptAPI.getCommandGroupNames();
+        return TorosamyScriptAPI.getCommandGroupNames()
     }
 }

@@ -23,16 +23,14 @@ object TorosamyScriptAPI {
     fun loadCommandGroup() {
         commandGroups.clear()
         
-        TorosamyCoreAPI.getConfigs(TorosamyScript.plugin, listOf("scripts")).values.forEach {
+        TorosamyCoreAPI.getConfigs(TorosamyScript.instance, listOf("scripts")).values.forEach {
             it.getKeys(false).forEach { name->
-                val section = it.getConfigurationSection(name)
-                if (section != null) {
-                    commandGroups[name] = CommandGroup(section)
-                }
+                val section = it.getConfigurationSection(name) ?: return@forEach
+                commandGroups[name] = CommandGroup(section)
             }
         }
 
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format(
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
             ConfigUtil.langConfig.loadCommandGroupMessage.replace("%amount%", commandGroups.size.toString())
         ))
     }
@@ -54,18 +52,15 @@ object TorosamyScriptAPI {
     private fun loadLeftBlockScripts() {
         leftBlockScripts.clear()
 
-        val leftClick = ConfigFile(TorosamyScript.plugin, "left-click.yml", listOf("trigger")).config
+        val leftClick = ConfigFile(TorosamyScript.instance, "left-click.yml", listOf("trigger")).config
 
         leftClick.getKeys(false).forEach {
-            val section = leftClick.getConfigurationSection(it)
-            if (section != null) {
-                val script = BlockScript.generate(section)
-                if (script != null) {
-                    leftBlockScripts[it] = script
-                }
-            }
+            val section = leftClick.getConfigurationSection(it) ?: return@forEach
+            val location = TorosamyCoreAPI.getLocation(section) ?: return@forEach
+
+            leftBlockScripts[it] = BlockScript(CommandGroup(section), location)
         }
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format(
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
             ConfigUtil.langConfig.loadLeftMessage.replace("%amount%", leftBlockScripts.size.toString())
         ))
     }
@@ -73,19 +68,16 @@ object TorosamyScriptAPI {
     private fun loadRightBlockScripts() {
         rightBlockScripts.clear()
 
-        val rightClick = ConfigFile(TorosamyScript.plugin, "right-click.yml", listOf("trigger")).config
+        val rightClick = ConfigFile(TorosamyScript.instance, "right-click.yml", listOf("trigger")).config
 
         rightClick.getKeys(false).forEach {
-            val section = rightClick.getConfigurationSection(it)
-            if (section != null) {
-                val script = BlockScript.generate(section)
-                if (script != null) {
-                    rightBlockScripts[it] = script
-                }
-            }
+            val section = rightClick.getConfigurationSection(it) ?: return@forEach
+            val location = TorosamyCoreAPI.getLocation(section) ?: return@forEach
+
+            rightBlockScripts[it] = BlockScript(CommandGroup(section), location)
         }
 
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format(
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
             ConfigUtil.langConfig.loadRightMessage.replace("%amount%", rightBlockScripts.size.toString())
         ))
     }
@@ -93,19 +85,17 @@ object TorosamyScriptAPI {
     private fun loadWalkScripts() {
         walkBlockScripts.clear()
 
-        val walk = ConfigFile(TorosamyScript.plugin, "walk.yml", listOf("trigger")).config
+        val walk = ConfigFile(TorosamyScript.instance, "walk.yml", listOf("trigger")).config
 
         walk.getKeys(false).forEach {
-            val section = walk.getConfigurationSection(it)
-            if (section != null) {
-                val script = BlockScript.generate(section)
-                if (script != null) {
-                    walkBlockScripts[it] = script
-                }
-            }
+            val section = walk.getConfigurationSection(it) ?: return@forEach
+
+            val location = TorosamyCoreAPI.getLocation(section) ?: return@forEach
+
+            walkBlockScripts[it] = BlockScript(CommandGroup(section), location)
         }
         
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format(
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
             ConfigUtil.langConfig.loadWalkMessage.replace("%amount%", walkBlockScripts.size.toString())
         ))
     }

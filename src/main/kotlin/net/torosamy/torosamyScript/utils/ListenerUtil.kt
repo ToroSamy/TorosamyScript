@@ -14,10 +14,10 @@ object ListenerUtil {
     private val triggerScriptListener = TriggerScriptListener()
 
     fun registerListener() {
-        TorosamyScript.plugin.server.pluginManager.registerEvents(joinEventListener, TorosamyScript.plugin)
+        TorosamyScript.instance.server.pluginManager.registerEvents(joinEventListener, TorosamyScript.instance)
 
-        TorosamyScript.plugin.server.pluginManager.registerEvents(quitEventListener, TorosamyScript.plugin)
+        TorosamyScript.instance.server.pluginManager.registerEvents(quitEventListener, TorosamyScript.instance)
 
-        TorosamyScript.plugin.server.pluginManager.registerEvents(triggerScriptListener, TorosamyScript.plugin)
+        TorosamyScript.instance.server.pluginManager.registerEvents(triggerScriptListener, TorosamyScript.instance)
     }
 }
