@@ -22,6 +22,9 @@ open class CommandGroup {
             holders[it] = value
         }
     }
+    fun runCommands() {
+        TorosamyCoreAPI.runScripts(null, commands, denyCommands, holders)
+    }
 
     fun runCommands(player: Player) {
         TorosamyCoreAPI.runScripts(player, commands, denyCommands, holders)

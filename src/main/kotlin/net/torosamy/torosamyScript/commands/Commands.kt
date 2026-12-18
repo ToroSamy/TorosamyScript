@@ -35,6 +35,22 @@ class Commands {
     }
 
 
+    @Command(value = "script run <group>")
+    @Permission("torosamyScript.run")
+    @CommandDescription("运行一个指令组")
+    fun runGroup(sender: CommandSender, @Argument(value = "group", suggestions = "group") groupName: String) {
+        val commandGroup = TorosamyScriptAPI.getCommandGroup(groupName) ?: return
+
+        commandGroup.runCommands()
+
+
+        val message = ConfigUtil.langConfig.runGroupSuccess
+            .replace("%player_name%", sender.name)
+            .replace("%command_group%", groupName)
+
+        sender.sendMessage(MessageUtil.component(message))
+    }
+
     @Command(value = "script run <group> <player> [messaged] [seconds]")
     @Permission("torosamyScript.run")
     @CommandDescription("为在线玩家运行一个指令组")
