@@ -8,4 +8,6 @@ quit-event:
   #[console] [allMessage] [message]
   actions: []
 
-
+swap-hand-event:
+  enabled: true
+  actions: []

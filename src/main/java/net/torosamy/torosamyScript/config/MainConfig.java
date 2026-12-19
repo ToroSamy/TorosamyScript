@@ -6,15 +6,13 @@ import net.torosamy.torosamyCore.config.IConfigManage;
 import java.util.List;
 
 public class MainConfig implements IConfigManage {
-    public JoinEvent joinEvent = new JoinEvent();
-    public class JoinEvent implements IConfigManage {
-        public Boolean enabled;
-        public List<String> actions;
-    }
+    public EventOption swapHandEvent = new EventOption();
 
+    public EventOption joinEvent = new EventOption();
 
-    public QuitEvent quitEvent = new QuitEvent();
-    public class QuitEvent implements IConfigManage {
+    public EventOption quitEvent = new EventOption();
+
+    public class EventOption implements IConfigManage {
         public Boolean enabled;
         public List<String> actions;
     }
