@@ -29,6 +29,8 @@ class TorosamyScript : JavaPlugin() {
     }
 
     override fun onDisable() {
+        TorosamyScriptAPI.cancelIntervalScript()
+        TorosamyScriptAPI.stopAlignedTask()
         ConfigUtil.saveConfig()
 
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c插件 &eTorosamyScript &c成功关闭喵~"))

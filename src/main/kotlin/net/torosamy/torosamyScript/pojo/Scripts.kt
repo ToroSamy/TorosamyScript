@@ -1,6 +1,7 @@
 package net.torosamy.torosamyScript.pojo
 
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI
+import net.torosamy.torosamyScript.TorosamyScript
 import org.bukkit.Location
 import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.entity.Player
@@ -13,9 +14,9 @@ class Scripts {
 
     private val holders = HashMap<String, String>()
 
-    private val name: String
+    val name: String
 
-    private val aligned: AlignedType?
+    val aligned: AlignedType?
 
     private val rightClickLocation: Location?
 
@@ -24,6 +25,8 @@ class Scripts {
     private val walkLocation: Location?
 
     val interval: Int
+
+    private var lastTriggeredTime: Long = System.currentTimeMillis()
 
     constructor(config: ConfigurationSection, name: String) {
         this.name = name
@@ -45,14 +48,24 @@ class Scripts {
 
         val alignedName = config.getString("aligned", null)
 
-        if (alignedName == null) {
-            aligned = null
-            return
+        aligned = alignedName?.let { value ->
+            try {
+                AlignedType.valueOf(value)
+            } catch (_: IllegalArgumentException) {
+                TorosamyScript.instance.logger.warning("脚本 $name 的 aligned 配置项 $value 无效，已忽略")
+                null
+            }
         }
-
-        aligned = AlignedType.valueOf(alignedName)
     }
 
+    fun needAlignedTrigger(now: Long): Boolean {
+        val alignedType = aligned ?: return false
+        return lastTriggeredTime < alignedType.currentPeriodStart(now)
+    }
+
+    fun markTriggered(now: Long) {
+        lastTriggeredTime = now
+    }
 
     fun run() {
         TorosamyCoreAPI.runScripts(null, commands, denyCommands, holders)
@@ -80,6 +93,13 @@ class Scripts {
         return true
     }
 
+    fun leftClick(location: Location) : Boolean {
+        return click(true, location)
+    }
+
+    fun rightClick(location: Location) : Boolean {
+        return click(false, location)
+    }
 
     private fun click(isLeft: Boolean, targetLocation: Location) : Boolean {
         val location = if (isLeft) leftClickLocation else rightClickLocation
@@ -104,13 +124,5 @@ class Scripts {
             return false
         }
         return true
-    }
-
-    fun leftClick(location: Location) : Boolean {
-        return click(true, location)
-    }
-
-    fun rightClick(location: Location) : Boolean {
-        return click(false, location)
     }
 }

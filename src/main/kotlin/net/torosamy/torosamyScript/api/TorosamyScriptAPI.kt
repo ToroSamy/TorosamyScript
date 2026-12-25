@@ -4,16 +4,21 @@ import net.torosamy.torosamyCore.api.TorosamyCoreAPI
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyScript.TorosamyScript
 import net.torosamy.torosamyScript.pojo.Scripts
+import net.torosamy.torosamyScript.scheduler.AlignedTask
 import net.torosamy.torosamyScript.scheduler.IntervalTask
 import net.torosamy.torosamyScript.utils.ConfigUtil
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Player
+import org.bukkit.scheduler.BukkitTask
+import java.util.UUID
 
 object TorosamyScriptAPI {
     private val SCRIPTS = HashMap<String, Scripts>()
 
-    private val INTERVAL_TASKS = ArrayList<IntervalTask>()
+    private val INTERVAL_TASKS = HashMap<UUID, MutableList<IntervalTask>>()
+
+    private var alignedTask: BukkitTask? = null
 
     var showClickLocation = false
 
@@ -31,17 +36,14 @@ object TorosamyScriptAPI {
         val message = ConfigUtil.langConfig.loadScriptsMessage.replace("%amount%", SCRIPTS.size.toString())
 
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component(message))
+
+        restartIntervalScripts()
+        startAlignedTask()
     }
 
     fun getScript(name: String): Scripts? {
         return SCRIPTS[name]
     }
-
-//    fun getScripts(type: ScriptType): List<Scripts> {
-//        return SCRIPTS.values
-//            .filter { it.type(type) }
-//            .toList()
-//    }
 
     fun getScriptNames(): List<String> {
         return SCRIPTS.keys.stream().toList()
@@ -72,6 +74,10 @@ object TorosamyScriptAPI {
     }
 
     fun startIntervalScript(player: Player) {
+        cancelIntervalScript(player)
+
+        val tasks = ArrayList<IntervalTask>()
+
         for (scripts in SCRIPTS.values) {
             if (scripts.interval <= 0) {
                 continue
@@ -81,19 +87,58 @@ object TorosamyScriptAPI {
 
             task.runTaskTimer(TorosamyScript.instance, 0L, 20L)
 
-            INTERVAL_TASKS.add(task)
+            tasks.add(task)
+        }
+
+        if (tasks.isNotEmpty()) {
+            INTERVAL_TASKS[player.uniqueId] = tasks
         }
     }
 
     fun cancelIntervalScript(player: Player) {
-        INTERVAL_TASKS.forEach{
-            it.cancel(player)
+        val tasks = INTERVAL_TASKS.remove(player.uniqueId) ?: return
+        tasks.forEach {
+            it.cancel()
         }
     }
 
     fun cancelIntervalScript() {
-        INTERVAL_TASKS.forEach {
-            it.cancel()
+        INTERVAL_TASKS.values.forEach { tasks ->
+            tasks.forEach {
+                it.cancel()
+            }
         }
+        INTERVAL_TASKS.clear()
+    }
+
+    fun restartIntervalScripts() {
+        cancelIntervalScript()
+
+        for (player in Bukkit.getOnlinePlayers()) {
+            startIntervalScript(player)
+        }
+    }
+
+
+
+    fun startAlignedTask() {
+        stopAlignedTask()
+
+        val alignedScripts = SCRIPTS.values.filter { it.aligned != null }
+
+        if (alignedScripts.isEmpty()) {
+            return
+        }
+
+        alignedTask = AlignedTask(alignedScripts).runTaskTimer(
+            TorosamyScript.instance,
+            20L,
+            20L
+        )
+    }
+
+    fun stopAlignedTask() {
+        alignedTask?.cancel()
+        alignedTask = null
     }
 }

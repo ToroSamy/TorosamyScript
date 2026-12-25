@@ -4,7 +4,7 @@ package net.torosamy.torosamyScript.commands
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyScript.TorosamyScript
 import net.torosamy.torosamyScript.api.TorosamyScriptAPI
-import net.torosamy.torosamyScript.scheduler.IntervalTask
+import net.torosamy.torosamyScript.scheduler.DurationTask
 import net.torosamy.torosamyScript.utils.ConfigUtil
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -49,25 +49,27 @@ class Commands {
         sender.sendMessage(MessageUtil.component(message))
     }
 
-    @Command(value = "script run <script> <player> [messaged] [seconds]")
+    @Command(value = "script run <script> <player> [messaged] [seconds] [delay]")
     @Permission("torosamyScript.run")
-    @CommandDescription("为在线玩家运行一个指令组")
+    @CommandDescription("在 delay 秒后为玩家运行持续 seconds 秒的脚本")
     fun runGroup(sender: CommandSender,
                  @Argument("player") player: Player,
                  @Argument(value = "script", suggestions = "script") scriptName: String,
                  @Argument("seconds") @Default("-1") seconds: Int,
-                 @Argument("messaged") @Default("true") messaged: Boolean) {
+                 @Argument("messaged") @Default("true") messaged: Boolean,
+                 @Argument("delay") @Default("0") delay: Int) {
         val script = TorosamyScriptAPI.getScript(scriptName) ?: return
 
-        val task = IntervalTask(player, script, seconds, true)
+        val delayTicks = if (delay < 1) 0L else delay * 20L
 
-        task.runTaskTimer(TorosamyScript.instance, 0L, 20L)
+        val task = DurationTask(player, script, seconds)
+        task.runTaskTimer(TorosamyScript.instance, delayTicks, 20L)
 
         if (!messaged) {
             return
         }
 
-        val message = ConfigUtil.langConfig.runGroupSuccess
+        val message = ConfigUtil.langConfig.runGroupTimerSuccess
             .replace("%player_name%", player.name)
             .replace("%script_name%", scriptName)
             .replace("%s%", seconds.toString())
