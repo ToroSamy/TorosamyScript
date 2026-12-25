@@ -1,8 +1,0 @@
-customName:
-  world: world
-  x: 10
-  y: 10
-  z: 10
-  commands:
-    - "[console] script run <script> <player>"
-    - "[op] fly"

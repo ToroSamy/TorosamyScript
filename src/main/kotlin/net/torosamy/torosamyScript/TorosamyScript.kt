@@ -20,9 +20,8 @@ class TorosamyScript : JavaPlugin() {
         ConfigUtil.reloadConfig()
         CommandUtil.registerCommand()
         ListenerUtil.registerListener()
-        
-        TorosamyScriptAPI.loadBlockScripts()
-        TorosamyScriptAPI.loadCommandGroup()
+
+        TorosamyScriptAPI.loadScripts()
         
         
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyScript &a成功开启喵~"))

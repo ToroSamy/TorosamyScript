@@ -1,102 +1,99 @@
 package net.torosamy.torosamyScript.api
 
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI
-import net.torosamy.torosamyCore.config.ConfigFile
 import net.torosamy.torosamyCore.utils.MessageUtil
 import net.torosamy.torosamyScript.TorosamyScript
-import net.torosamy.torosamyScript.pojo.BlockScript
-import net.torosamy.torosamyScript.pojo.CommandGroup
+import net.torosamy.torosamyScript.pojo.Scripts
+import net.torosamy.torosamyScript.scheduler.IntervalTask
 import net.torosamy.torosamyScript.utils.ConfigUtil
 import org.bukkit.Bukkit
+import org.bukkit.Location
+import org.bukkit.entity.Player
 
 object TorosamyScriptAPI {
-    private val commandGroups = HashMap<String, CommandGroup>()
+    private val SCRIPTS = HashMap<String, Scripts>()
 
-    val leftBlockScripts = HashMap<String, BlockScript>()
-    
-    val rightBlockScripts = HashMap<String, BlockScript>()
-    
-    val walkBlockScripts = HashMap<String, BlockScript>()
+    private val INTERVAL_TASKS = ArrayList<IntervalTask>()
 
     var showClickLocation = false
-    
-    fun loadCommandGroup() {
-        commandGroups.clear()
-        
-        TorosamyCoreAPI.getConfigs(TorosamyScript.instance, listOf("scripts")).values.forEach {
-            it.getKeys(false).forEach { name->
-                val section = it.getConfigurationSection(name) ?: return@forEach
-                commandGroups[name] = CommandGroup(section)
+
+    fun loadScripts() {
+        SCRIPTS.clear()
+
+        TorosamyCoreAPI.getConfigs(TorosamyScript.instance, listOf("Scripts")).values.forEach {configFile->
+            configFile.getKeys(false).forEach { name->
+                val scriptSection = configFile.getConfigurationSection(name) ?: return@forEach
+
+                SCRIPTS[name] = Scripts(scriptSection, name)
             }
         }
 
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
-            ConfigUtil.langConfig.loadCommandGroupMessage.replace("%amount%", commandGroups.size.toString())
-        ))
-    }
-    
-    fun getCommandGroup(name: String): CommandGroup? {
-        return commandGroups[name]
-    }
-    
-    fun getCommandGroupNames(): List<String> {
-        return commandGroups.keys.stream().toList()
+        val message = ConfigUtil.langConfig.loadScriptsMessage.replace("%amount%", SCRIPTS.size.toString())
+
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(message))
     }
 
-    fun loadBlockScripts() {
-        loadLeftBlockScripts()
-        loadRightBlockScripts()
-        loadWalkScripts()
+    fun getScript(name: String): Scripts? {
+        return SCRIPTS[name]
     }
 
-    private fun loadLeftBlockScripts() {
-        leftBlockScripts.clear()
+//    fun getScripts(type: ScriptType): List<Scripts> {
+//        return SCRIPTS.values
+//            .filter { it.type(type) }
+//            .toList()
+//    }
 
-        val leftClick = ConfigFile(TorosamyScript.instance, "left-click.yml", listOf("trigger")).config
+    fun getScriptNames(): List<String> {
+        return SCRIPTS.keys.stream().toList()
+    }
 
-        leftClick.getKeys(false).forEach {
-            val section = leftClick.getConfigurationSection(it) ?: return@forEach
-            val location = TorosamyCoreAPI.getLocation(section) ?: return@forEach
-
-            leftBlockScripts[it] = BlockScript(CommandGroup(section), location)
+    fun walkScript(player: Player, to: Location) {
+        for (scripts in SCRIPTS.values) {
+            if (scripts.walk(to)) {
+                scripts.run(player)
+            }
         }
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
-            ConfigUtil.langConfig.loadLeftMessage.replace("%amount%", leftBlockScripts.size.toString())
-        ))
     }
-    
-    private fun loadRightBlockScripts() {
-        rightBlockScripts.clear()
 
-        val rightClick = ConfigFile(TorosamyScript.instance, "right-click.yml", listOf("trigger")).config
-
-        rightClick.getKeys(false).forEach {
-            val section = rightClick.getConfigurationSection(it) ?: return@forEach
-            val location = TorosamyCoreAPI.getLocation(section) ?: return@forEach
-
-            rightBlockScripts[it] = BlockScript(CommandGroup(section), location)
+    fun rightClickScript(player: Player, location: Location) {
+        for (scripts in SCRIPTS.values) {
+            if (scripts.rightClick(location)) {
+                scripts.run(player)
+            }
         }
-
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
-            ConfigUtil.langConfig.loadRightMessage.replace("%amount%", rightBlockScripts.size.toString())
-        ))
     }
-    
-    private fun loadWalkScripts() {
-        walkBlockScripts.clear()
 
-        val walk = ConfigFile(TorosamyScript.instance, "walk.yml", listOf("trigger")).config
-
-        walk.getKeys(false).forEach {
-            val section = walk.getConfigurationSection(it) ?: return@forEach
-
-            val location = TorosamyCoreAPI.getLocation(section) ?: return@forEach
-
-            walkBlockScripts[it] = BlockScript(CommandGroup(section), location)
+    fun leftClickScript(player: Player, location: Location) {
+        for (scripts in SCRIPTS.values) {
+            if (scripts.leftClick(location)) {
+                scripts.run(player)
+            }
         }
-        
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(
-            ConfigUtil.langConfig.loadWalkMessage.replace("%amount%", walkBlockScripts.size.toString())
-        ))
+    }
+
+    fun startIntervalScript(player: Player) {
+        for (scripts in SCRIPTS.values) {
+            if (scripts.interval <= 0) {
+                continue
+            }
+
+            val task = IntervalTask(player, scripts)
+
+            task.runTaskTimer(TorosamyScript.instance, 0L, 20L)
+
+            INTERVAL_TASKS.add(task)
+        }
+    }
+
+    fun cancelIntervalScript(player: Player) {
+        INTERVAL_TASKS.forEach{
+            it.cancel(player)
+        }
+    }
+
+    fun cancelIntervalScript() {
+        INTERVAL_TASKS.forEach {
+            it.cancel()
+        }
     }
 }

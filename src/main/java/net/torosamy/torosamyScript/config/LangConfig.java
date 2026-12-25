@@ -7,9 +7,5 @@ public class LangConfig implements IConfigManage {
     public String runGroupSuccess;
     
     
-    public String loadCommandGroupMessage;
-    public String loadLeftMessage;
-    public String loadRightMessage;
-    public String loadWalkMessage;
-    public String runGroupTimerSuccess;
+    public String loadScriptsMessage;
 }
