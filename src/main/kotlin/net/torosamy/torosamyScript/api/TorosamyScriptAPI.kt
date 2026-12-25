@@ -57,20 +57,26 @@ object TorosamyScriptAPI {
         }
     }
 
-    fun rightClickScript(player: Player, location: Location) {
+    fun rightClickScript(player: Player, location: Location): Int {
+        var amount = 0
         for (scripts in SCRIPTS.values) {
             if (scripts.rightClick(location)) {
                 scripts.run(player)
+                amount++
             }
         }
+        return amount
     }
 
-    fun leftClickScript(player: Player, location: Location) {
+    fun leftClickScript(player: Player, location: Location): Int {
+        var amount = 0
         for (scripts in SCRIPTS.values) {
             if (scripts.leftClick(location)) {
                 scripts.run(player)
+                amount++
             }
         }
+        return amount
     }
 
     fun startIntervalScript(player: Player) {

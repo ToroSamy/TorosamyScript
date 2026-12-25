@@ -23,14 +23,12 @@ class TriggerScriptListener : Listener {
             Bukkit.getConsoleSender().sendMessage(blockLocation.x.toInt().toString() + ", " +blockLocation.y.toInt() + ", " + blockLocation.z.toInt())
         }
 
-        if (event.action == LEFT_CLICK_BLOCK) {
-            TorosamyScriptAPI.leftClickScript(event.player, blockLocation)
+        if (event.action == LEFT_CLICK_BLOCK && TorosamyScriptAPI.leftClickScript(event.player, blockLocation) > 0) {
             event.isCancelled = true
         }
 
 
-        if (event.action == RIGHT_CLICK_BLOCK) {
-            TorosamyScriptAPI.rightClickScript(event.player, blockLocation)
+        if (event.action == RIGHT_CLICK_BLOCK && TorosamyScriptAPI.rightClickScript(event.player, blockLocation) > 0) {
             event.isCancelled = true
         }
     }
