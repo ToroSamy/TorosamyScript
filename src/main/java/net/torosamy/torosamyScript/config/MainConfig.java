@@ -17,5 +17,6 @@ public class MainConfig implements IConfigManage {
         public List<String> actions;
     }
 
+    public Double walkScriptTolerance;
 
 }

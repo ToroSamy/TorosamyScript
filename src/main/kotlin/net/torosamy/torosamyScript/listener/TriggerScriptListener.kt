@@ -35,6 +35,6 @@ class TriggerScriptListener : Listener {
 
     @EventHandler
     fun onPlayerMoveEvent(event: PlayerMoveEvent) {
-        TorosamyScriptAPI.walkScript(event.player, event.to)
+        TorosamyScriptAPI.walkScript(event.player, event.from, event.to)
     }
 }

@@ -76,7 +76,10 @@ quit-event:
   enabled: true
   actions:
     - "[console] say %player_name% 下线了"
+walk-script-tolerance: 0.35
 ```
+
+- `walk-script-tolerance`：脚踩触发区域相对 `walkLocation` 的水平半边长（单位：格），默认 `0.35`。
 
 ### 指令组 `scripts/*.yml`
 
@@ -149,7 +152,8 @@ example:
 ```
 
 - 左键 / 右键触发要求主手操作，且方块坐标需完全一致。
-- `walk.yml` 只比较水平坐标（容差 0.15 格，不检查高度），适合做传送点、触发区域。
+- `walk.yml` 只比较水平坐标（触发范围由 `config.yml` 的 `walk-script-tolerance` 控制，默认 0.35 格，不检查高度），适合做传送点、触发区域。
+- 脚踩脚本在玩家进入触发区域时触发一次；在区域内移动或停留不会重复触发，离开区域后再次进入才会再次触发。高速移动直接跨过区域也会触发一次。
 
 脚本行的书写方式（`[message]`、`[console]`、`[player]`、`[op]`、条件脚本等）详见 TorosamyCore README 的“脚本系统”一节。
 
@@ -161,8 +165,8 @@ example:
 **Q：右键方块没有触发？**
 检查 `trigger/right-click.yml` 中的世界名与坐标是否正确（可用 `/script show-click` 输出坐标），并且必须用主手右键。
 
-**Q：脚踩触发一直在重复执行？**
-`walk.yml` 的判定只看水平位置，玩家在触发点附近移动会反复触发，建议把脚本内容做成幂等逻辑，或在脚本里用条件脚本限制。
+**Q：脚踩触发没有反应或重复触发？**
+`walk.yml` 的判定只看水平位置。玩家进入以 `walkLocation` 为中心、半边长等于 `walk-script-tolerance` 的区域时触发一次，停留或区域内移动不会重复触发，离开后再次进入才会再次触发。若感觉范围太小，可适当调大 `config.yml` 中的 `walk-script-tolerance`。
 
 **Q：进服脚本没执行？**
 确认 `config.yml` 中 `join-event.enabled: true`，并执行过 `/script reload`。

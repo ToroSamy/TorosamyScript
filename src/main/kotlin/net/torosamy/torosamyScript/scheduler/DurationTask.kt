@@ -7,14 +7,12 @@ import org.bukkit.scheduler.BukkitRunnable
 class DurationTask: BukkitRunnable {
     private val player: Player
     private val scripts: Scripts
-    private val seconds: Int
     private var remaining: Int
 
     constructor(player: Player, scripts: Scripts, seconds: Int) {
         this.player = player
         this.scripts = scripts
-        this.seconds = seconds
-        this.remaining = this.seconds
+        this.remaining = seconds
     }
 
     override fun run() {

@@ -14,7 +14,7 @@ class AlignedTask(private val scripts: List<Scripts>) : BukkitRunnable() {
 
             script.markTriggered(now)
 
-            script.run()
+            script.run(null)
         }
     }
 }

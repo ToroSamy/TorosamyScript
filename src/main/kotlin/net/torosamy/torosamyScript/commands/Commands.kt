@@ -40,7 +40,7 @@ class Commands {
     fun runGroup(sender: CommandSender, @Argument(value = "script", suggestions = "script") scriptName: String) {
         val script = TorosamyScriptAPI.getScript(scriptName) ?: return
 
-        script.run()
+        script.run(null)
 
         val message = ConfigUtil.langConfig.runGroupSuccess
             .replace("%player_name%", sender.name)
@@ -55,7 +55,7 @@ class Commands {
     fun runGroup(sender: CommandSender,
                  @Argument("player") player: Player,
                  @Argument(value = "script", suggestions = "script") scriptName: String,
-                 @Argument("seconds") @Default("-1") seconds: Int,
+                 @Argument("seconds") @Default("1") seconds: Int,
                  @Argument("messaged") @Default("true") messaged: Boolean,
                  @Argument("delay") @Default("0") delay: Int) {
         val script = TorosamyScriptAPI.getScript(scriptName) ?: return

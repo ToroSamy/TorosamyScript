@@ -11,3 +11,5 @@ quit-event:
 swap-hand-event:
   enabled: true
   actions: []
+
+walk-script-tolerance: 0.35

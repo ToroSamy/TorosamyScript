@@ -1,5 +1,5 @@
 reload-message: "&b[服务器娘]&a插件 &eTorosamyScript &a重载成功喵~"
 run-group-success: "&b[服务器娘]&a成功为玩家 &e%player_name% &a运行了 &e%script_name% &a指令组"
-run-group-timer-success: "&b[服务器娘]&a成功为玩家 &e%player_name%&a 运行持续 &e%s% 秒的 &e%script_name%&a 指令组"
+run-group-timer-success: "&b[服务器娘]&a成功为玩家 &e%player_name%&a 运行持续 &e%s% &a秒的 &e%script_name%&a 指令组"
 
 load-scripts-message: "&b[服务器娘]&a成功加载 &e%amount%&a 个脚本"

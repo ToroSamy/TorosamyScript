@@ -49,9 +49,9 @@ object TorosamyScriptAPI {
         return SCRIPTS.keys.stream().toList()
     }
 
-    fun walkScript(player: Player, to: Location) {
+    fun walkScript(player: Player, from: Location, to: Location) {
         for (scripts in SCRIPTS.values) {
-            if (scripts.walk(to)) {
+            if (scripts.walk(from, to)) {
                 scripts.run(player)
             }
         }
